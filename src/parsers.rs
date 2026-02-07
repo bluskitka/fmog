@@ -1,13 +1,12 @@
 use crate::constants::{
-    MEM_UNIT_PARAM_NAME, NO_FILE_EXTENSION_PROVIDED, PARSE_ERROR_MESSAGE, SIZE_PARAM_NAME,
-    UNSUPPORTED_FILE_EXTENSION,
+    MEM_UNIT_PARAM_NAME, PARSE_ERROR_MESSAGE, SIZE_PARAM_NAME, UNSUPPORTED_FILE_EXTENSION,
 };
-use crate::params::{AllowedParams, FileExtensions, MemoryUnit};
+use crate::params::{AllowedParams, FileExtensions, MaxFileSizeType, MemoryUnit};
 
 use std::collections::VecDeque;
 
 use std::ffi::OsStr;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 pub fn parse_memory_unit(string: &str) -> MemoryUnit {
     if let Ok(memory_unit) = string.parse() {
@@ -17,12 +16,17 @@ pub fn parse_memory_unit(string: &str) -> MemoryUnit {
     }
 }
 
-pub fn parse_size(string: &str) -> f32 {
-    if let Ok(size) = string.parse::<f32>() {
-        size
-    } else {
+pub fn parse_size(string: &str) -> MaxFileSizeType {
+    let size = match string.parse::<f32>() {
+        Ok(size) => size,
+        _ => panic!("{PARSE_ERROR_MESSAGE}"),
+    };
+
+    if size <= 0.0 {
         panic!("{PARSE_ERROR_MESSAGE}")
-    }
+    };
+
+    size.to_bits()
 }
 
 pub fn is_valid_file_dir_path(path: &PathBuf) -> bool {

@@ -1,5 +1,8 @@
+use std::fs::File;
 use std::path::PathBuf;
 use std::str::FromStr;
+
+pub type MaxFileSizeType = u32;
 
 #[derive(Debug)]
 pub struct ParseError;
@@ -57,7 +60,7 @@ impl FromStr for MemoryUnit {
 
 #[derive(Debug)]
 pub enum AllowedParams {
-    Size(f32),
+    Size(MaxFileSizeType),
     MemoryUnit(MemoryUnit),
     Path(PathBuf),
     Extensions(FileExtensions),
@@ -65,7 +68,7 @@ pub enum AllowedParams {
 
 #[derive(Debug)]
 pub struct FileConfig {
-    size: f32,
+    size: MaxFileSizeType,
     memory_unit: MemoryUnit,
     pub path: PathBuf,
     extension: FileExtensions,
@@ -73,7 +76,7 @@ pub struct FileConfig {
 
 impl FileConfig {
     pub fn create_default(
-        size: f32,
+        size: MaxFileSizeType,
         memory_unit: MemoryUnit,
         path: PathBuf,
         extension: FileExtensions,
@@ -90,7 +93,7 @@ impl FileConfig {
         self.memory_unit = memory_unit
     }
 
-    fn set_size(&mut self, size: f32) {
+    fn set_size(&mut self, size: MaxFileSizeType) {
         self.size = size
     }
 
@@ -112,5 +115,26 @@ impl FileConfig {
             };
         }
         self
+    }
+
+    pub fn create_file(&self) -> File {
+        if let Ok(file) = File::create(&self.path) {
+            file
+        } else {
+            panic!("File not created")
+        }
+    }
+
+    fn generate_sequence(&self, size: MaxFileSizeType) -> Vec<i32> {
+        // Create a bit or byte sequence of a given length
+        // Count that size may be not alligned with encoding. EG: not beeing fully divided by 8
+        let mut sequence = vec![];
+        let mut i = 0;
+        let j = 0;
+        while i <= size {
+            sequence.push(j);
+            i += 1;
+        }
+        sequence
     }
 }
