@@ -1,4 +1,6 @@
 File Mogger - FMog
+FMog is a random file generator.
+---
 
 # TODO:
 1. Content strategies

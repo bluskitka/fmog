@@ -1,3 +1,5 @@
+use crate::rng::Rng;
+use std::fs;
 use std::fs::File;
 use std::path::PathBuf;
 use std::str::FromStr;
@@ -36,7 +38,7 @@ impl FromStr for FileExtensions {
         }
     }
 }
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq, Hash)]
 pub enum MemoryUnit {
     B,
     K,
@@ -117,24 +119,34 @@ impl FileConfig {
         self
     }
 
-    pub fn create_file(&self) -> File {
-        if let Ok(file) = File::create(&self.path) {
-            file
-        } else {
-            panic!("File not created")
-        }
+    pub fn create_file(&self) -> std::io::Result<()> {
+        fs::write(&self.path, self.generate_sequence())?;
+        Ok(())
     }
 
-    fn generate_sequence(&self, size: MaxFileSizeType) -> Vec<i32> {
+    fn generate_sequence(&self) -> Vec<u8> {
         // Create a bit or byte sequence of a given length
         // Count that size may be not alligned with encoding. EG: not beeing fully divided by 8
         let mut sequence = vec![];
         let mut i = 0;
-        let j = 0;
+        let mut rng = Rng::create();
+        let size = self.get_factored_size();
         while i <= size {
-            sequence.push(j);
+            sequence.push(rng.choose_random_binary_number());
+            dbg!(&i, &size);
             i += 1;
         }
         sequence
+    }
+
+    fn get_factored_size(&self) -> u32 {
+        let factor = match self.memory_unit {
+            MemoryUnit::B => 1,
+            MemoryUnit::K => 1 << 10,
+            MemoryUnit::M => 1 << 20,
+            MemoryUnit::G => 1 << 30,
+        };
+
+        self.size * factor
     }
 }

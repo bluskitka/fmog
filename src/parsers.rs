@@ -17,16 +17,16 @@ pub fn parse_memory_unit(string: &str) -> MemoryUnit {
 }
 
 pub fn parse_size(string: &str) -> MaxFileSizeType {
+    dbg!(string);
     let size = match string.parse::<f32>() {
         Ok(size) => size,
         _ => panic!("{PARSE_ERROR_MESSAGE}"),
     };
 
-    if size <= 0.0 {
+    if 0.0 >= size {
         panic!("{PARSE_ERROR_MESSAGE}")
     };
-
-    size.to_bits()
+    size as MaxFileSizeType
 }
 
 pub fn is_valid_file_dir_path(path: &PathBuf) -> bool {

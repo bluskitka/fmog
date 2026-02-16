@@ -2,6 +2,7 @@ mod constants;
 mod file_factories;
 mod params;
 mod parsers;
+mod rng;
 
 use std::collections::VecDeque;
 
@@ -32,7 +33,6 @@ fn main() {
 
     let config_updates: Vec<AllowedParams> = parsers::parse_params(queue);
     file_config = file_config.update_config(config_updates);
-    file_config.create_file();
-
     dbg!(&file_config);
+    file_config.create_file();
 }
